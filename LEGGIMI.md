@@ -11,10 +11,8 @@ Carica l'intero contenuto della cartella nella root del dominio.
 ## Da completare prima di andare online
 Cerca nel codice la classe `todo` (testo evidenziato in giallo sulle pagine):
 
-2. PEC (privacy policy, note legali)
 3. Ordine di appartenenza e numero di iscrizione dei professionisti (note legali)
 4. Estremi della polizza RC professionale (note legali)
-5. Fornitore di hosting e di posta (privacy policy)
 6. Ritratti dei founding partners (ora sostituiti da monogrammi, pagina professionisti)
 
 Verifica inoltre il dominio canonico: è impostato `https://www.studiolegalealbani.com` (meta canonical, sitemap, robots, security.txt, send.php).
