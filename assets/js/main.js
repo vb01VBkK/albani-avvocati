@@ -198,22 +198,35 @@
       if (bad.length) { say("Controlla i campi evidenziati.", "ko"); form.elements[bad[0]].focus(); return; }
       if (form.elements.sito.value || Date.now() - started < 2500) { say("Invio non riuscito. Riprova tra qualche secondo.", "ko"); return; }
       var data = new FormData(form), endpoint = form.getAttribute("data-endpoint");
-      if (endpoint) {
-        btn.disabled = true; say("Invio in corso...", "");
-        fetch(endpoint, { method: "POST", body: data, headers: { "X-Requested-With": "fetch" }, credentials: "same-origin" })
-          .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-          .then(function (j) {
-            if (!j || !j.ok) throw new Error("rifiutato");
-            form.reset(); say("Richiesta inviata. Ti rispondiamo all'indirizzo email indicato.", "ok");
-          })
-          .catch(function () { say("Non siamo riusciti a inviare la richiesta. Riprova oppure scrivi a " + form.getAttribute("data-mail") + ".", "ko"); })
-          .then(function () { btn.disabled = false; });
-      } else {
+      var viaMail = function () {
         var body = "Nome: " + data.get("nome") + "\nEmail: " + data.get("email") + "\nTelefono: " + (data.get("telefono") || "-") +
           "\nArea di interesse: " + data.get("area") + "\n\n" + data.get("messaggio");
         var href = "mailto:" + form.getAttribute("data-mail") + "?subject=" + encodeURIComponent("Richiesta dal sito - " + data.get("nome")) + "&body=" + encodeURIComponent(body);
         say("Abbiamo preparato il messaggio nel tuo programma di posta: per completare l'invio premi Invia da lì. Se non si apre, scrivi a " + form.getAttribute("data-mail") + ".", "ok");
         window.location.href = href;
+      };
+      if (endpoint) {
+        btn.disabled = true; say("Invio in corso...", "");
+        fetch(endpoint, { method: "POST", body: data, headers: { "X-Requested-With": "fetch" }, credentials: "same-origin" })
+          .then(function (r) {
+            // anteprime senza PHP (Vercel, artifact): si ripiega sul programma di posta
+            if (r.status === 404 || r.status === 405 || r.status === 501) { var e = new Error("noserver"); e.noServer = true; throw e; }
+            if (r.status === 429) { var t = new Error("presto"); t.tooSoon = true; throw t; }
+            if (!r.ok) throw new Error(String(r.status));
+            return r.json();
+          })
+          .then(function (j) {
+            if (!j || !j.ok) throw new Error("rifiutato");
+            form.reset(); say("Richiesta inviata. Ti rispondiamo all'indirizzo email indicato.", "ok");
+          })
+          .catch(function (err) {
+            if (err && err.noServer) { viaMail(); return; }
+            if (err && err.tooSoon) { say("Hai appena inviato una richiesta: attendi un minuto prima di inviarne un'altra.", "ko"); return; }
+            say("Non siamo riusciti a inviare la richiesta. Riprova oppure scrivi a " + form.getAttribute("data-mail") + ".", "ko");
+          })
+          .then(function () { btn.disabled = false; });
+      } else {
+        viaMail();
       }
     });
   }
