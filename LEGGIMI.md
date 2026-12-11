@@ -11,7 +11,6 @@ Carica l'intero contenuto della cartella nella root del dominio.
 ## Da completare prima di andare online
 Cerca nel codice la classe `todo` (testo evidenziato in giallo sulle pagine):
 
-1. P. IVA (footer, privacy policy, note legali)
 2. PEC (privacy policy, note legali)
 3. Ordine di appartenenza e numero di iscrizione dei professionisti (note legali)
 4. Estremi della polizza RC professionale (note legali)
